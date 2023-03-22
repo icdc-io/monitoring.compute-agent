@@ -14,9 +14,9 @@ objects:
       Plugins.PostgreSQL.System.Path=/usr/sbin/zabbix-agent2-plugin/zabbix-agent2-plugin-postgresql
       Plugins.PostgreSQL.CustomQueriesPath=/var/lib/zabbix/queries
       Plugins.PostgreSQL.Sessions.ZabbixAgent.Uri=${ZBX_DB_URI}
+      Plugins.PostgreSQL.Sessions.ZabbixAgent.Database=${ZBX_DB_NAME}
       Plugins.PostgreSQL.Sessions.ZabbixAgent.User=${ZBX_DB_USER}
       Plugins.PostgreSQL.Sessions.ZabbixAgent.Password=${ZBX_DB_PASSWORD}
-      Plugins.PostgreSQL.Sessions.ZabbixAgent.Database=${ZBX_DB_PASSWORD}
 - apiVersion: v1
   kind: Service
   metadata:
@@ -51,13 +51,10 @@ objects:
       containers:
         - env:
           - name: ZBX_SERVER_HOST
-            #value: zabbix.sys.local.zby.icdc.io
             value: ${ZBX_SERVER_HOST}
           - name: ZBX_HOSTNAMEITEM
-            #value: system.hostname
             value: ${ZBX_HOSTNAMEITEM}
           - name: ZBX_ALLOWKEY
-            #value: system.run[*]
             value: ${ZBX_ALLOWKEY}
           # TODO: need to define final registry
           image: docker.zby.icdc.io/icdc/zabbix-agent2:latest
@@ -69,6 +66,15 @@ objects:
           resources: {}
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /etc/zabbix/zabbix_agent2.d/plugins.d/icdc.conf
+            name: custom-configs
+            subPath: icdc.conf
+          volumes:
+          - configMap:
+              defaultMode: 420
+              name: ${APP_NAME}-agent-confs
+            name: custom-configs
 parameters:
 - name: APP_NAME
   value: ''
@@ -78,5 +84,13 @@ parameters:
   value: system.hostname
 - name: ZBX_ALLOWKEY
   value: system.run[*]
+- name: ZBX_DB_USER
+  value: zabbix_agent
+- name: ZBX_DB_URI
+  value: tcp://postgresql:5432
+- name: ZBX_DB_PASSWORD
+  value: ''
+- name: ZBX_DB_NAME
+  value: vmdb_production
 
     
