@@ -1,3 +1,2 @@
-# FROM docker.io/zabbix/zabbix-agent2:6.2-ol-latest
-FROM zabbix/zabbix-build-base
+FROM zabbix/zabbix-agent2
 COPY content/queries /var/lib/zabbix/queries
