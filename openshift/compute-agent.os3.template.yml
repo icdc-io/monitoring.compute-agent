@@ -10,7 +10,7 @@ objects:
     labels:
       app: "${APP_NAME}"
   data:
-    icdc.conf: |
+    cloud.conf: |
       Plugins.PostgreSQL.System.Path=/usr/sbin/zabbix-agent2-plugin/zabbix-agent2-plugin-postgresql
       Plugins.PostgreSQL.CustomQueriesPath=/var/lib/zabbix/queries
       Plugins.PostgreSQL.Sessions.ZabbixAgent.Uri=${ZBX_DB_URI}
@@ -31,7 +31,7 @@ objects:
       targetPort: 10050
     selector:
       deploymentconfig: ${APP_NAME}-agent
-- apiVersion: v1
+- apiVersion: apps/v1
   kind: Deployment
   metadata:
     name: "${APP_NAME}-agent"
@@ -48,33 +48,33 @@ objects:
         labels:
           name: "${APP_NAME}-agent"
       spec:
-      containers:
-        - env:
-          - name: ZBX_SERVER_HOST
-            value: ${ZBX_SERVER_HOST}
-          - name: ZBX_HOSTNAMEITEM
-            value: ${ZBX_HOSTNAMEITEM}
-          - name: ZBX_ALLOWKEY
-            value: ${ZBX_ALLOWKEY}
-          # TODO: need to define final registry
-          image: docker.zby.icdc.io/icdc/zabbix-agent2:latest
-          imagePullPolicy: Always
-          name: ${APP_NAME}-agent
-          ports:
-          - containerPort: 10050
-            protocol: TCP
-          resources: {}
-          terminationMessagePath: /dev/termination-log
-          terminationMessagePolicy: File
-          volumeMounts:
-          - mountPath: /etc/zabbix/zabbix_agent2.d/plugins.d/icdc.conf
-            name: custom-configs
-            subPath: icdc.conf
-          volumes:
-          - configMap:
-              defaultMode: 420
-              name: ${APP_NAME}-agent-confs
-            name: custom-configs
+        containers:
+          - env:
+            - name: ZBX_SERVER_HOST
+              value: ${ZBX_SERVER_HOST}
+            - name: ZBX_HOSTNAMEITEM
+              value: ${ZBX_HOSTNAMEITEM}
+            - name: ZBX_ALLOWKEY
+              value: ${ZBX_ALLOWKEY}
+            # TODO: need to define final registry
+            image: docker.zby.icdc.io/icdc/zabbix-agent2:latest
+            imagePullPolicy: Always
+            name: ${APP_NAME}-agent
+            ports:
+            - containerPort: 10050
+              protocol: TCP
+            resources: {}
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /etc/zabbix/zabbix_agent2.d/plugins.d/cloud.conf
+              name: custom-configs
+              subPath: cloud.conf
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: ${APP_NAME}-agent-confs
+          name: custom-configs
 parameters:
 - name: APP_NAME
   value: ''
@@ -85,7 +85,7 @@ parameters:
 - name: ZBX_ALLOWKEY
   value: system.run[*]
 - name: ZBX_DB_USER
-  value: zabbix_agent
+  value: zabbix
 - name: ZBX_DB_URI
   value: tcp://postgresql:5432
 - name: ZBX_DB_PASSWORD
