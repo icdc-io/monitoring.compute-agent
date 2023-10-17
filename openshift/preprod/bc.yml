@@ -4,8 +4,8 @@ metadata:
   annotations:
     openshift.io/generated-by: OpenShiftNewBuild
   labels:
-    build: compute-agent-dev
-  name: compute-agent-dev
+    build: compute-agent-preprod
+  name: compute-agent-preprod
   namespace: icdc-compute-build
 spec:
   failedBuildsHistoryLimit: 5
@@ -13,18 +13,24 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: 'compute-agent-dev:latest-dev'
+      name: 'compute-agent:latest-preprod'
   postCommit: {}
   resources: {}
   runPolicy: Serial
   source:
     git:
-      ref: dev
+      ref: master
       uri: 'https://code.zby.scdc.io/icdc/monitoring/zabbix/compute-agent.git'
     sourceSecret:
       name: os-deploy
     type: Git
   strategy:
+    dockerStrategy:
+      from:
+        kind: ImageStreamTag
+        name: zabbix-agent2:latest
+      pullSecret:
+        name: default-dockercfg-xdszn
     type: Docker
   successfulBuildsHistoryLimit: 5
   triggers: []

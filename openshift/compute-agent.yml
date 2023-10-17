@@ -6,7 +6,7 @@ objects:
 - apiVersion: v1
   kind: ConfigMap
   metadata:
-    name: "${APP_NAME}-agent-confs"
+    name: "${APP_NAME}-agent-configs"
     labels:
       app: "${APP_NAME}"
   data:
@@ -52,12 +52,12 @@ objects:
           - env:
             - name: ZBX_SERVER_HOST
               value: ${ZBX_SERVER_HOST}
-            - name: ZBX_HOSTNAMEITEM
-              value: ${ZBX_HOSTNAMEITEM}
+            - name: ZBX_HOSTNAME
+              value: ${ZBX_HOSTNAME}
             - name: ZBX_ALLOWKEY
               value: ${ZBX_ALLOWKEY}
             # TODO: need to define final registry
-            image: docker.zby.icdc.io/icdc/zabbix-agent2:latest
+            image: docker.zby.icdc.io/compute/compute-agent:3.04
             imagePullPolicy: Always
             name: ${APP_NAME}-agent
             ports:
@@ -73,15 +73,15 @@ objects:
         volumes:
         - configMap:
             defaultMode: 420
-            name: ${APP_NAME}-agent-confs
+            name: ${APP_NAME}-agent-configs
           name: custom-configs
 parameters:
 - name: APP_NAME
-  value: ''
+  value: 'compute'
 - name: ZBX_SERVER_HOST
-  value: zabbix.sys.local.zby.icdc.io
-- name: ZBX_HOSTNAMEITEM
-  value: system.hostname
+  value: zabbix.monitoring.internal
+- name: ZBX_HOSTNAME
+  value: compute-agent
 - name: ZBX_ALLOWKEY
   value: system.run[*]
 - name: ZBX_DB_USER
