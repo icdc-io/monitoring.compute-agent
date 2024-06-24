@@ -1,4 +1,3 @@
--- active overdue requests
 SELECT
     type,
     status,
