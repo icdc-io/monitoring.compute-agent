@@ -1,5 +1,5 @@
 SELECT 
-  * 
+  COUNT(*)
 FROM 
   miq_requests 
 WHERE 
