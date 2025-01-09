@@ -1,5 +1,5 @@
 SELECT 
-    AVG(EXTRACT(EPOCH FROM fulfilled_on - created_on)) AS avg_time_seconds
+    COALESCE(AVG(EXTRACT(EPOCH FROM fulfilled_on - created_on)), 0) AS avg_time_seconds
 FROM 
     miq_requests
 WHERE 
