@@ -1,4 +1,4 @@
-SELECT lifecycle_state, COUNT(*) as services
+SELECT lifecycle_state, COUNT(*)
 FROM services
 WHERE retired <> true
   AND ancestry is null
