@@ -6,4 +6,4 @@ FROM ${CR_SERVER:-docker.io}/${BASE_IMAGE:-zabbix/zabbix-agent2:6.4-alpine-lates
 COPY content/queries /var/lib/zabbix/queries
 COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/docker-entrypoint.sh"]
