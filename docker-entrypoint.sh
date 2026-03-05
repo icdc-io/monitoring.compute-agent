@@ -1,8 +1,7 @@
 #!/bin/bash
 set -eu
 
-echo "DEBUG Deploying custom queries..."
-sleep 30
+echo "Deploying custom queries..."
 
 CUSTOM_QUERIES_DIR="/var/lib/zabbix/custom/queries"
 
@@ -11,8 +10,7 @@ if [ -d "$CUSTOM_QUERIES_DIR" ]; then
     cp -f "$CUSTOM_QUERIES_DIR"/*.sql /var/lib/zabbix/queries/ 2>/dev/null || true
 fi
 
-echo "DEBUG Starting Zabbix agent..."
-sleep 30
+echo "Starting default entrypoint..."
 
 # Run original entrypoint script
 exec /usr/bin/docker-entrypoint.sh "$@"
