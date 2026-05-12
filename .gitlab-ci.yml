@@ -1,0 +1,41 @@
+stages:
+  - code_audit
+
+variables:
+  # Can be overriden in project/group CI/CD settings
+  # BASE_REGISTRY: "artifactory.icz.icdc.io/icdc-docker-proxy"
+  # CI_REGISTRY: "artifactory.icz.icdc.io/sys-docker"
+  # GITLEAKS_IMAGE: "ghcr.io/gitleaks/gitleaks:latest"
+  # SERVICE_GROUP: monitoring
+  IMAGE_NAME: "$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA"
+  FULL_IMAGE_NAME: "$CI_REGISTRY/$SERVICE_GROUP/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+gitleaks:
+  stage: code_audit
+  tags:
+    - testing
+  variables:
+    CONTAINER_NAME: "${CI_PROJECT_NAME}-gitleaks"
+  script:
+    - >
+      podman run --rm
+      -v "$(pwd):/repo:Z" -w /repo
+      "$GITLEAKS_IMAGE" git /repo
+      --redact
+      --no-banner
+      --report-format json
+      --report-path /repo/gitleaks.json
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+    reports:
+      secret_detection: gitleaks.json
+  after_script:
+    - podman stop "${CONTAINER_NAME}" || true
+
