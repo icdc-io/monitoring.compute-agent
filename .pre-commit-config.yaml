@@ -1,0 +1,27 @@
+repos:
+  # - repo: local
+  #   hooks:
+  #     - id: autoupdate-gitleaks
+  #       name: auto-update gitleaks repo
+  #       entry: pre-commit autoupdate --repo https://github.com/gitleaks/gitleaks
+  #       language: system
+  #       pass_filenames: false
+  #       always_run: true
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+        name: check-newline-at-eof
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git .
+        args:
+          - --no-banner
+          - --redact
+        pass_filenames: false
+        always_run: true
